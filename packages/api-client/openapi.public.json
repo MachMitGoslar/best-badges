@@ -1240,7 +1240,7 @@
               },
               "mocked": {
                 "type": "boolean",
-                "description": "Gerät meldet vorgetäuschten Standort (Android)"
+                "description": "Gerät meldet einen vorgetäuschten bzw. simulierten Standort (Android und iOS, z. B. Simulator oder Entwickler-Optionen); wird dann nicht eingecheckt"
               }
             },
             "required": [
