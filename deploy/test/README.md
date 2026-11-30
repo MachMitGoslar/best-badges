@@ -36,14 +36,25 @@ Eingerichtet am 16.11.2026. Speicherbedarf im Betrieb: etwa 80 MB für alle drei
 
 ## Testdaten
 
-`scripts/testdaten/seed.sh` füllt die Testumgebung mit erfundenen Daten. Das Skript kann gefahrlos mehrfach laufen; vorher sichert es `hsp.json` und die Datenbank (`*.pre-seed-<Zeit>`).
+`scripts/testdaten/seed.sh` füllt die Testumgebung mit erfundenen Daten. Das Skript kann gefahrlos mehrfach laufen; vorher sichert es `hsp.json` und die Datenbank (`*.pre-seed-<Zeit>` im Stack-Ordner).
+
+1. Auf dem Mac Tailscale einschalten.
+2. Skript ausführen:
+
+```bash
+scripts/testdaten/seed.sh
+```
+
+Es erzeugt die Daten mit `seed.py` auf dem Mac, lädt das neue `hsp.json` hoch, startet `mock-hsp` neu und spielt das SQL ein. Am Ende nennt es die Befehle zum Zurücksetzen (`pg_restore --clean` mit der Sicherung und das alte `hsp.json`).
 
 - **Organisationen:** 6 erfundene Organisationen, alle mit „(Test)“ markiert: Café, Bäckerei, Fitnessstudio, Bühne, Sportverein, Weihnachtsmarkt. Dazu 8 POI in Goslar mit Öffnungszeiten.
 - **Abzeichen:** 32 Stück in allen Varianten. Dabei sind Stufen, Kombinationen, versteckte Abzeichen, Orte mit festen Zeiten, Limited Editions (vorbei, laufend, kommend), POI-Abzeichen, Plattform-Abzeichen und Adventssonntage als Kombination.
 - **Sammler:** 40 erfundene Sammler (`seed-sammler-01` … `40`) mit Vergaben. Die Hälfte hat ein öffentliches Profil (`test-anna`, `test-carla` …). Anmelden kann man sich mit ihnen nicht.
 - **Konten für Organisationen:** Im Test-HSP eingetragen sind `bb-cafe`, `bb-baeckerei`, `bb-fitness`, `bb-buehne`, `bb-verein`, `bb-weihnachtsmarkt`, `bb-museum` (Museum und Bibliothek), `bb-wald` und `bb-buerger` (ohne Organisation). Damit man sich mit ihnen anmelden kann, legt stuff sie in authentik an und nimmt sie in die Gruppe `badges-testers` auf (siehe „Testperson hinzufügen“).
 
-Seed-Daten tragen `created_by = 'seed'` bzw. Nutzer `seed-…`. Echte Daten bleiben unberührt, außer Vergaben an Seed-Abzeichen: Die werden bei jedem Lauf neu angelegt.
+Das Skript setzt „Was zählt?“ für Plattform-Abzeichen mit Zeitraum auf „Nur im Zeitraum“, sonst „Alles bisher“. Zurzeit hat kein Plattform-Abzeichen der Testdaten einen Zeitraum, alle sechs zählen also alles bisher.
+
+Seed-Daten tragen `created_by = 'seed'` bzw. Nutzer `seed-…`, POI `seed-poi-…`. Echte Daten bleiben unberührt, außer Vergaben an Seed-Abzeichen: Die werden bei jedem Lauf neu angelegt.
 
 ## App gegen die Testumgebung
 

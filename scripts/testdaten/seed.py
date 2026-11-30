@@ -260,12 +260,14 @@ def build_sql(hsp: dict) -> str:
     out.append('-- Abzeichen')
     published = NOW - timedelta(days=50)
     for a in A:
+        # „Was zählt?“ (Migration 012): Plattform-Abzeichen mit Zeitraum zählen nur Aktivität im Zeitraum
+        count_window = bool(a['rule'] and (a['frm'] or a['until']))
         out.append(
             'INSERT INTO achievements (id, org_id, kind, name, description, awarded_text, category, spec, status, required_count, hidden, hint, '
-            'open_for_collections, created_by, created_at, updated_at, published_at, auto_rule, available_from, available_until, poi_id) VALUES '
+            'open_for_collections, created_by, created_at, updated_at, published_at, auto_rule, available_from, available_until, count_window, poi_id) VALUES '
             f"({q(a['id'])}, {q(a['org'])}, {q(a['kind'])}, {q(a['name'])}, {q(a['desc'])}, {q(a['awarded'])}, '{{}}', {q(a['spec'])}, 'live', "
             f"{q(a['required'])}, {q(a['hidden'])}, {q(a['hint'])}, {q(a['key'] in ('bibliothek-leseratte', 'buehne-lesung'))}, 'seed', "
-            f"{q(published)}, {q(published)}, {q(published)}, {q(a['rule'])}, {q(a['frm'])}, {q(a['until'])}, {q(a['poi'])});")
+            f"{q(published)}, {q(published)}, {q(published)}, {q(a['rule'])}, {q(a['frm'])}, {q(a['until'])}, {q(count_window)}, {q(a['poi'])});")
         tiers = a['tiers'] if a['kind'] == 'tiered' else [(a['required'] or 1, None)]
         for level, (t, name) in enumerate(tiers, 1):
             out.append(f"INSERT INTO achievement_tiers (achievement_id, level, threshold, name, awarded_text) VALUES ({q(a['id'])}, {level}, {t}, {q(name)}, NULL);")
