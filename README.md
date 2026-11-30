@@ -61,14 +61,26 @@ Anmelden am Mock-OIDC: Login-Seite unter `http://localhost:8080/goslarid/authori
 Als Benutzername `admin` (Haupt-Admin-Org), `waldpfad`, `museum` (Museum + Bibliothek) oder ein beliebiger Name (Bürger ohne Organisation) eingeben.
 Die Testdaten stehen in `dev/mock-hsp/data/hsp.json`.
 
-## Orte und Plattform-Abzeichen
+## Vergabe: Orte, POI, Zeiten, Plattform-Abzeichen
+
+Details und Prüfreihenfolge: [docs/vergabe.md](docs/vergabe.md).
 
 - **Orte** (Vorlage `place`): Einchecken nur über den Standort, ohne Code. In der Verwaltung setzt man den Ort per Karte (OpenStreetMap). In der App zeigt der Reiter „Orte“ eine Karte (Apple Karten), eingecheckt wird im Radius.
-  Der Server prüft Entfernung, Genauigkeit (höchstens 150 m), den vom Gerät gemeldeten vorgetäuschten Standort und unmöglich schnelle Ortswechsel (über ~250 km/h). Der Standort der Person wird nicht gespeichert.
+  Der Server prüft Entfernung, Genauigkeit (höchstens 150 m), den vom Gerät gemeldeten simulierten Standort und unmöglich schnelle Ortswechsel (über ~250 km/h). Der Standort der Person wird nicht gespeichert.
   Hinweise im Hintergrund sind freiwillig: Das iPhone meldet das Betreten der nächsten 18 offenen Orte per Geofence, die App zeigt eine lokale Mitteilung. Dafür braucht sie Standort „Immer“.
   Unter Android braucht die Karte `GOOGLE_MAPS_API_KEY` beim Build.
-- **Plattform-Abzeichen**: Nur die Haupt-Admin-Organisation kann einem Abzeichen eine Regel geben (App genutzt, Abzeichen gesammelt, Organisationen, Orte, Kombinationen). Diese Abzeichen werden automatisch vergeben und brauchen keine Codes.
-  Der Fortschritt ist der Wert der Kennzahl, Plattform-Abzeichen zählen selbst nicht mit. Die App meldet beim Öffnen den Tag (nur das Datum, `POST /api/v1/users/me/activity`). Einmal am Tag prüft der Server dabei alle Regeln, so bekommen auch Personen, die schon vorher gesammelt haben, ihre Plattform-Abzeichen.
+- **Orte im Simulator testen:** Der iOS-Simulator meldet jeden Standort als simuliert. Lokal in `.env` `PLACE_ALLOW_MOCKED=true` setzen und die API neu starten; die übrigen Prüfungen bleiben. Mit `NODE_ENV=production` (alle Docker-Images, auch die Testumgebung) startet die API dann nicht.
+- **POI** aus dem HSP (Geschäfte, Filialen): Ein Abzeichen gehört der Organisation oder einem ihrer POI. Codes und Orte können an einem POI hängen und übernehmen Standort, Namen und Öffnungszeiten. Die API hält eine Kopie für die App (`GET /api/v1/pois`).
+- **Zeitgebunden:** Ein Zeitfenster am Abzeichen („Limited Edition“) gilt für alle Vergabewege; wer es hat, behält es. Feste Zeiten (Wochentage und Uhrzeit, Europe/Berlin) gelten für einzelne Codes und Orte.
+- **Plattform-Abzeichen**: Nur die Haupt-Admin-Organisation kann einem Abzeichen eine Regel geben (`auto_rule`: App genutzt, Abzeichen gesammelt, Organisationen, Orte, Kombinationen). Diese Abzeichen werden automatisch vergeben und brauchen keine Codes.
+  Der Fortschritt ist der Wert der Kennzahl (`apps/api/src/services/rules.ts`), Plattform-Abzeichen zählen selbst nicht mit. Mit Zeitraum lässt sich wählen, ob nur zählt, was im Zeitraum passiert ist („Was zählt?“).
+  Die App meldet beim Öffnen den Tag (nur das Datum, `POST /api/v1/users/me/activity`). Einmal am Tag prüft der Server dabei alle Regeln, so bekommen auch Personen, die schon vorher gesammelt haben, ihre Plattform-Abzeichen.
+- **Seltenheit** (gewöhnlich bis legendär) berechnet die API je Abzeichen und Stufe aus dem Anteil der Sammelnden der Organisation. Unter `RARITY_MIN_COLLECTORS` Sammelnden (Standard 50) ist alles gewöhnlich. Nach außen geht nur die Kategorie, nie Anzahlen.
+
+## Benachrichtigungen
+
+Die App hat ein Postfach. Neue Abzeichen und Sammelanfragen sind an; Neuigkeiten, Sonderaktionen und Erinnerungen nur nach Einwilligung. Rundschreiben verschickt die Haupt-Admin-Organisation in der Verwaltung unter „Rundschreiben“.
+Push läuft über Apple und ist ohne die `APNS_*`-Variablen aus; das Postfach funktioniert trotzdem. Regeln: [docs/vergabe.md](docs/vergabe.md#benachrichtigungen), Einrichtung: [deploy/test/README.md](deploy/test/README.md#push-einrichten-apple).
 
 ## 3D-Medaille auf dem iPhone testen
 
@@ -81,6 +93,10 @@ pnpm test
 ```
 
 Die API-Tests laufen gegen eine echte Postgres-Datenbank `badges_test` im lokalen Stack (`pnpm dev:infra` vorher starten). Sie wird automatisch angelegt und vor jeder Testdatei geleert.
+
+## Testumgebung
+
+Server, Deploy, Testdaten und Push-Einrichtung: [deploy/test/README.md](deploy/test/README.md).
 
 ## Badge-Vorschau
 
