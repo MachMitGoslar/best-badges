@@ -49,7 +49,7 @@ In `.env` der API:
 PLACE_ALLOW_MOCKED=true
 ```
 
-Dann ignoriert der Server nur das Merkmal `mocked`; Genauigkeit, Entfernung und Geschwindigkeit prüft er weiter. Standard ist `false`. Mit `NODE_ENV=production` bricht die API beim Start mit einem Konfigurationsfehler ab, wenn der Schalter gesetzt ist. Die Docker-Images setzen immer `NODE_ENV=production`, also auch auf der Testumgebung – der Schalter wirkt nur lokal. Den Standort im Simulator stellt man unter *Features → Location* ein.
+Dann ignoriert der Server nur das Merkmal `mocked`; Genauigkeit, Entfernung und Geschwindigkeit prüft er weiter. Standard ist `false`. Mit `NODE_ENV=production` bricht die API beim Start mit einem Konfigurationsfehler ab, wenn der Schalter gesetzt ist. Die Docker-Images setzen immer `NODE_ENV=production` – der Schalter wirkt nur lokal. Den Standort im Simulator stellt man unter *Features → Location* ein.
 
 ## POI
 
@@ -115,7 +115,7 @@ Die API berechnet die Seltenheit je Abzeichen und Stufe aus dem Anteil der Samme
 
 - Sammelnde einer Organisation sind alle, die dort mindestens ein Abzeichen haben. So wirken lokale Abzeichen nicht nur deshalb selten, weil die Plattform groß ist.
 - Anteil der Personen mit mindestens dieser Stufe: bis 2 % legendär, bis 8 % episch, bis 25 % selten, sonst gewöhnlich.
-- Unter `RARITY_MIN_COLLECTORS` Sammelnden (Standard 50, Testumgebung 3) ist alles gewöhnlich.
+- Unter `RARITY_MIN_COLLECTORS` Sammelnden (Standard 50) ist alles gewöhnlich.
 - Nach außen geht nur die Kategorie (Feld `rarity` in Sammlung, Einlöse-Ergebnis und öffentlicher Vitrine), nie Anzahlen. Platzhalter versteckter Abzeichen haben keine Seltenheit.
 - Zahlen werden 5 Minuten je Organisation zwischengespeichert und nach einer Einlösung neu geladen.
 
@@ -133,6 +133,6 @@ Postfach in der App, Einstellungen und Push (Migration 006, `apps/api/src/servic
 - `awards` und `requests` landen immer im Postfach; Push nur, wenn die Kategorie an ist. Wer selbst scannt, sieht den Erfolg gerade auf dem Bildschirm: dann nur Postfach, kein Push.
 - Werbliches und Erinnerungen werden nur zwischen 9 und 20 Uhr zugestellt. Rundschreiben: höchstens 3 in 24 Stunden.
 - Push geht über die Warteschlange `push_outbox`; ein Worker im API-Prozess verschickt sie an Apple und wiederholt bei Fehlern.
-- Ohne die `APNS_*`-Variablen ist Push aus, das Postfach funktioniert trotzdem. Einrichtung: [deploy/test/README.md](../deploy/test/README.md#push-einrichten-apple).
+- Ohne die `APNS_*`-Variablen ist Push aus, das Postfach funktioniert trotzdem.
 
 Endpunkte (alle unter `/api/v1/users/me/`): `notifications`, `notifications/read`, `notification-settings`, `push-devices`. Rundschreiben: `/api/v1/admin/broadcasts`.

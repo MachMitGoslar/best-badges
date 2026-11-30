@@ -69,7 +69,7 @@ Details und Prüfreihenfolge: [docs/vergabe.md](docs/vergabe.md).
   Der Server prüft Entfernung, Genauigkeit (höchstens 150 m), den vom Gerät gemeldeten simulierten Standort und unmöglich schnelle Ortswechsel (über ~250 km/h). Der Standort der Person wird nicht gespeichert.
   Hinweise im Hintergrund sind freiwillig: Das iPhone meldet das Betreten der nächsten 18 offenen Orte per Geofence, die App zeigt eine lokale Mitteilung. Dafür braucht sie Standort „Immer“.
   Unter Android braucht die Karte `GOOGLE_MAPS_API_KEY` beim Build.
-- **Orte im Simulator testen:** Der iOS-Simulator meldet jeden Standort als simuliert. Lokal in `.env` `PLACE_ALLOW_MOCKED=true` setzen und die API neu starten; die übrigen Prüfungen bleiben. Mit `NODE_ENV=production` (alle Docker-Images, auch die Testumgebung) startet die API dann nicht.
+- **Orte im Simulator testen:** Der iOS-Simulator meldet jeden Standort als simuliert. Lokal in `.env` `PLACE_ALLOW_MOCKED=true` setzen und die API neu starten; die übrigen Prüfungen bleiben. Mit `NODE_ENV=production` (alle Docker-Images) startet die API dann nicht.
 - **POI** aus dem HSP (Geschäfte, Filialen): Ein Abzeichen gehört der Organisation oder einem ihrer POI. Codes und Orte können an einem POI hängen und übernehmen Standort, Namen und Öffnungszeiten. Die API hält eine Kopie für die App (`GET /api/v1/pois`).
 - **Zeitgebunden:** Ein Zeitfenster am Abzeichen („Limited Edition“) gilt für alle Vergabewege; wer es hat, behält es. Feste Zeiten (Wochentage und Uhrzeit, Europe/Berlin) gelten für einzelne Codes und Orte.
 - **Plattform-Abzeichen**: Nur die Haupt-Admin-Organisation kann einem Abzeichen eine Regel geben (`auto_rule`: App genutzt, Abzeichen gesammelt, Organisationen, Orte, Kombinationen). Diese Abzeichen werden automatisch vergeben und brauchen keine Codes.
@@ -80,7 +80,7 @@ Details und Prüfreihenfolge: [docs/vergabe.md](docs/vergabe.md).
 ## Benachrichtigungen
 
 Die App hat ein Postfach. Neue Abzeichen und Sammelanfragen sind an; Neuigkeiten, Sonderaktionen und Erinnerungen nur nach Einwilligung. Rundschreiben verschickt die Haupt-Admin-Organisation in der Verwaltung unter „Rundschreiben“.
-Push läuft über Apple und ist ohne die `APNS_*`-Variablen aus; das Postfach funktioniert trotzdem. Regeln: [docs/vergabe.md](docs/vergabe.md#benachrichtigungen), Einrichtung: [deploy/test/README.md](deploy/test/README.md#push-einrichten-apple).
+Push läuft über Apple und ist ohne die `APNS_*`-Variablen aus; das Postfach funktioniert trotzdem. Regeln: [docs/vergabe.md](docs/vergabe.md#benachrichtigungen).
 
 ## 3D-Medaille auf dem iPhone testen
 
@@ -93,10 +93,6 @@ pnpm test
 ```
 
 Die API-Tests laufen gegen eine echte Postgres-Datenbank `badges_test` im lokalen Stack (`pnpm dev:infra` vorher starten). Sie wird automatisch angelegt und vor jeder Testdatei geleert.
-
-## Testumgebung
-
-Server, Deploy, Testdaten und Push-Einrichtung: [deploy/test/README.md](deploy/test/README.md).
 
 ## Badge-Vorschau
 
