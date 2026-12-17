@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-  SECRET_NAME, SECRET_SPEC, BadgeSpecSchema, ICONS, ICON_IDS, PALETTES, PALETTE_IDS, PATTERNS, RARITIES, SHAPES, materialForTier, MATERIALS, randomSpec,
+  SECRET_NAME, SECRET_SPEC, BadgeSpecSchema, ICONS, ICON_GROUPS, ICON_IDS, PALETTES, PALETTE_IDS, PATTERNS, RARITIES, SHAPES, materialForTier, MATERIALS, randomSpec,
   type BadgeSpec, type IconId, type PaletteId, type PatternId, type Rarity, type ShapeId,
 } from '@best-badges/badge-spec';
 import type { AchievementInput, components } from '@best-badges/api-client';
@@ -78,6 +78,7 @@ export function EditorPage() {
   const [items, setItems] = useState<string[]>([]);
   const [requiredCount, setRequiredCount] = useState(2);
   const [itemFilter, setItemFilter] = useState('');
+  const [iconFilter, setIconFilter] = useState('');
   const candidateList = useCollectionCandidates(orgId);
   const [tiers, setTiers] = useState<TierDraft[]>(DEFAULT_TIERS);
   const [tab, setTab] = useState<Tab>('shape');
@@ -243,15 +244,36 @@ export function EditorPage() {
                     <button aria-pressed={emblem.motif.type === 'monogram'} onClick={() => setEmblem({ motif: { type: 'monogram', text: monogram || 'GS' } })}>Buchstaben</button>
                     <button aria-pressed={emblem.motif.type === 'logo'} onClick={() => logoUrl && setEmblem({ motif: { type: 'logo', url: logoUrl } })}>Logo</button>
                   </div>
-                  {emblem.motif.type === 'icon' && (
-                    <div className="choices icons">
-                      {ICON_IDS.map((i) => (
-                        <button key={i} className="choice" aria-pressed={emblem.motif.type === 'icon' && emblem.motif.ref === i} onClick={() => setEmblem({ motif: { type: 'icon', ref: i } })} title={ICONS[i].label}>
-                          <IconGlyph id={i} />{ICONS[i].label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  {emblem.motif.type === 'icon' && (() => {
+                    // Filter trifft Bezeichnung oder Gruppenname; leere Gruppen fallen weg
+                    const q = iconFilter.trim().toLowerCase();
+                    const groups = ICON_GROUPS.map((g) => ({
+                      ...g,
+                      ids: ICON_IDS.filter((i) => ICONS[i].group === g.id && (!q || g.label.toLowerCase().includes(q) || ICONS[i].label.toLowerCase().includes(q))),
+                    })).filter((g) => g.ids.length > 0);
+                    return (
+                      <>
+                        <label className="field">Motiv suchen
+                          <input type="search" value={iconFilter} onChange={(e) => setIconFilter(e.target.value)} placeholder="z. B. Burg, Fußball, Winter" />
+                        </label>
+                        <div className="icon-groups">
+                          {groups.length === 0 && <p className="muted">Keine Motive gefunden.</p>}
+                          {groups.map((g) => (
+                            <section key={g.id} aria-labelledby={`icon-group-${g.id}`}>
+                              <h4 id={`icon-group-${g.id}`} className="icon-group-title">{g.label}</h4>
+                              <div className="choices icons">
+                                {g.ids.map((i) => (
+                                  <button key={i} className="choice" aria-pressed={emblem.motif.type === 'icon' && emblem.motif.ref === i} onClick={() => setEmblem({ motif: { type: 'icon', ref: i } })} title={ICONS[i].label}>
+                                    <IconGlyph id={i} />{ICONS[i].label}
+                                  </button>
+                                ))}
+                              </div>
+                            </section>
+                          ))}
+                        </div>
+                      </>
+                    );
+                  })()}
                   {emblem.motif.type === 'monogram' && (
                     <label className="field">1 bis 3 Buchstaben oder Ziffern
                       <input value={monogram} maxLength={3} onChange={(e) => {

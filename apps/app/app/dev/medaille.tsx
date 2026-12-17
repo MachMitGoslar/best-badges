@@ -10,7 +10,7 @@ import { Screen, T } from '../../src/components/ui.tsx';
 import { colors, font, radius } from '../../src/theme.ts';
 
 /**
- * Gerätetest der 3D-Medaille – ohne Netzwerk und ohne Anmeldung (bestbadges://dev/medaille).
+ * Gerätetest der 3D-Medaille – ohne Netzwerk und ohne Anmeldung (bestbadges://dev/medaille, in der Entwicklungs-App bestbadges-dev://dev/medaille).
  * Zeigt alle Materialien, vergleicht 2D und 3D und misst erstes Bild und Bildrate.
  */
 const spec = (shape: BadgeSpec['emblem']['shape'], pattern: BadgeSpec['emblem']['pattern'], ref: string, palette: BadgeSpec['emblem']['palette']): BadgeSpec =>

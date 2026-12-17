@@ -7,8 +7,9 @@
     "start": "pnpm web3d && expo start --dev-client",
     "ios": "pnpm web3d && expo run:ios",
     "typecheck": "pnpm web3d && tsc --noEmit",
-    "testflight": "bash scripts/testflight.sh"
-
+    "gen:icon": "tsx scripts/gen-icon.ts",
+    "testflight": "bash scripts/testflight.sh",
+    "ios:dev-project": "LANG=en_US.UTF-8 CI=1 expo prebuild --platform ios --clean"
   },
   "dependencies": {
     "@best-badges/api-client": "workspace:*",

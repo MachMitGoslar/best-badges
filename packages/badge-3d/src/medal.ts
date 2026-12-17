@@ -106,11 +106,11 @@ function crystalMaterial(kind: 'body' | 'frame'): THREE.Material {
   }
   // Klar wie Bergkristall: hohe Brechung, kaum Trübung; Farbe kommt aus Schillern und dem violetten Kern-Leuchten
   return new THREE.MeshPhysicalMaterial({
-    color: '#ffffff', metalness: 0, roughness: 0.0, transmission: 1, thickness: kind === 'frame' ? 0.2 : 0.45, ior: 2.0,
-    dispersion: 0.4,
-    attenuationColor: new THREE.Color(vg[500]), attenuationDistance: 0.9,
+    color: '#ffffff', metalness: 0, roughness: 0.0, transmission: 1, thickness: kind === 'frame' ? 0.2 : 0.45, ior: 1.6,
+    dispersion: 0.9,
+    attenuationColor: new THREE.Color(vg[900]), attenuationDistance: 0.3,
     iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [250, 900],
-    clearcoat: 1, clearcoatRoughness: 0, emissive: vg[1100], emissiveIntensity: kind === 'frame' ? 0.3 : 0.18,
+    clearcoat: 1, clearcoatRoughness: 0, emissive: vg[1300], emissiveIntensity: kind === 'frame' ? 0.6 : 0.58,
     specularIntensity: 1, envMapIntensity: 1.4, flatShading: true, side: THREE.DoubleSide,
   });
 }
@@ -138,16 +138,16 @@ export function buildMedal(o: MedalOptions): THREE.Group {
 
   // 1) Massiver Körper mit abgerundeter Münzkante
   // Seitliche Rundung kleiner als der Krümmungsradius der Wellentäler – sonst faltet sich die Kante dort um
-  const bevel = 0.03, bevelSide = 0.009;
+  const bevel = 0.01, bevelSide = 0.002;
   const bodyGeo = new THREE.ExtrudeGeometry(scallopShape(R - bevelSide), {
-    depth: BODY, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevelSide, bevelSegments: 6, curveSegments: 1,
+    depth: BODY, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevelSide, bevelSegments: 6, curveSegments: 2,
   });
   bodyGeo.translate(0, 0, -BODY / 2);
   // Kante leicht gebürstet: spiegelt die Umgebung weich statt mit harten dunklen Flecken
   // Doppelseitig: in den Wellentälern liegen einzelne Kantenflächen „verkehrt herum“ und würden sonst weggeschnitten
   const isCrystal = material === 'crystal' && !o.locked;
   if (isCrystal && LITE) crystalColors(bodyGeo);
-  const bodyMat = isCrystal ? crystalMaterial('body') : physical({ ...metal, roughness: Math.min(0.6, metal.roughness + 0.18) }, { side: THREE.DoubleSide });
+  const bodyMat = isCrystal ? crystalMaterial('body') : physical({ ...metal, roughness: Math.min(0.6, metal.roughness + 0.58) }, { side: THREE.DoubleSide });
   group.add(new THREE.Mesh(bodyGeo, bodyMat));
   const front = BODY / 2 + bevel;
 
@@ -196,14 +196,14 @@ export function buildMedal(o: MedalOptions): THREE.Group {
   // 3c) Glaslinse über dem Emblem: deutlich gewölbt. Im Web echte Lichtbrechung (Brechungsindex 1,5),
   //     auf dem Handy (lite) zu teuer – dort vergrößert die Bildfläche leicht wie unter einer Lupe.
   if (!o.locked) {
-    const a = 0.704, hDome = 0.085;                    // Grundradius, Wölbung
+    const a = 0.704, hDome = 0.025;                    // Grundradius, Wölbung
     const rs = (a * a + hDome * hDome) / (2 * hDome);  // Kugelradius der Kappe
     const glassGeo = new THREE.SphereGeometry(rs, 128, 24, 0, Math.PI * 2, 0, Math.asin(a / rs));
     glassGeo.rotateX(Math.PI / 2);
     const glass = new THREE.Mesh(glassGeo, LITE
       ? new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0, roughness: 0.03, transparent: true, opacity: 0.1, depthWrite: false })
       : new THREE.MeshPhysicalMaterial({
-          color: '#ffffff', metalness: 0, roughness: 0.02, transmission: 1, ior: 1.5, thickness: 0.14,
+          color: '#ffffff', metalness: 0, roughness: 0.02, transmission: 0.98, ior: 1.4, thickness: 0.34,
           specularIntensity: 0.55, clearcoat: 0.5, clearcoatRoughness: 0.02, envMapIntensity: 0.55,
         }));
     glass.position.z = front + 0.004 + hDome - rs;
@@ -235,11 +235,10 @@ export function disposeMedal(g: THREE.Object3D) {
 function gemMaterial(): THREE.Material {
   const vg = mmh.violaceousGreti;
   return LITE
-    ? new THREE.MeshStandardMaterial({ color: vg[1000], metalness: 0, roughness: 0.08, emissive: vg[1100], emissiveIntensity: 1.4, flatShading: true })
+    ? new THREE.MeshStandardMaterial({ color: vg[1000], metalness: 0, roughness: 0.08, emissive: vg[1100], emissiveIntensity: 4.4, flatShading: true })
     : new THREE.MeshPhysicalMaterial({
-        color: vg[1000], metalness: 0, roughness: 0.03, ior: 2.1, specularIntensity: 1,
-        emissive: vg[1100], emissiveIntensity: 1.3, clearcoat: 1, clearcoatRoughness: 0.01,
-        iridescence: 0.35, iridescenceIOR: 1.9, envMapIntensity: 0.9, flatShading: true,
+        color: vg[1000], metalness: 0, roughness: 0.00, ior: 2.1, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.01,
+        envMapIntensity: 0.9, flatShading: true, transparent: true, transmission: 1, thickness: 0.14
       });
 }
 
@@ -247,7 +246,7 @@ function gemMaterial(): THREE.Material {
 function buildOrnaments(o: MedalOptions, metal: Metal, z: number): THREE.Group {
   const g = new THREE.Group();
   const lay = ornamentLayout(o.spec, o);
-  const R3 = ORNAMENT_RADIUS / 100;
+  const R3 = ORNAMENT_RADIUS /102;
   // SVG-Winkel (y nach unten) → 3D (y nach oben)
   const at = (a: number, r = R3) => new THREE.Vector3(r * Math.cos(a), -r * Math.sin(a), z);
   const dome = (radius: number, flat: number) => {
