@@ -28,6 +28,7 @@ const SettingsSchema = z.object({
 const DeviceSchema = z.object({
   token: z.string().regex(/^[0-9a-f]{64,200}$/).openapi({ description: 'APNs-Geräte-Token (hex)' }),
   environment: z.enum(['development', 'production']).openapi({ description: 'APNs-Umgebung des App-Builds' }),
+  topic: z.string().regex(/^[A-Za-z0-9.-]{3,155}$/).optional().openapi({ description: 'Bundle-ID der App (APNs-Topic)' }),
 }).openapi('PushDeviceInput');
 
 const BroadcastInput = z.object({
@@ -72,7 +73,7 @@ export function notificationRoutes(app: OpenAPIHono, { notifications, auth }: {
   app.openapi(createRoute({ method: 'post', path: '/api/v1/users/me/push-devices', tags, security, middleware: mw, summary: 'Gerät für Push anmelden (nach Erlaubnis im Betriebssystem)',
     request: { body: { content: { 'application/json': { schema: DeviceSchema } }, required: true } },
     responses: { 200: json(z.object({ ok: z.literal(true) }), 'Angemeldet'), 401: errors[401], 422: errors[422] } }),
-  async (c) => { const b = c.req.valid('json'); return c.json(await notifications.registerDevice(c.get('user').sub, b.token, b.environment), 200); });
+  async (c) => { const b = c.req.valid('json'); return c.json(await notifications.registerDevice(c.get('user').sub, b.token, b.environment, b.topic), 200); });
 
   app.openapi(createRoute({ method: 'delete', path: '/api/v1/users/me/push-devices/{token}', tags, security, middleware: mw, summary: 'Gerät abmelden (z. B. beim Abmelden aus der App)',
     request: { params: z.object({ token: DeviceSchema.shape.token }) },

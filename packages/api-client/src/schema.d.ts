@@ -4044,7 +4044,7 @@ export interface components {
                 lng: number;
                 /** @description Genauigkeit laut Gerät in Metern; über 150 m wird nicht eingecheckt */
                 accuracyM: number;
-                /** @description Gerät meldet vorgetäuschten Standort (Android) */
+                /** @description Gerät meldet einen vorgetäuschten bzw. simulierten Standort (Android und iOS, z. B. Simulator oder Entwickler-Optionen); wird dann nicht eingecheckt */
                 mocked?: boolean;
             };
         };

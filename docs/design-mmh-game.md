@@ -24,7 +24,7 @@ Kontraste sind getestet (`tokens.test.ts`, WCAG AA für Text).
 
 - **Bühne statt Fläche:** Verlauf von Schwarz zu Kaffee und Karamell – Ripe Mango in seinen tiefsten Stufen, also die Markenfarbe selbst – mit violettem Nebel in der Bildmitte. (Anfangs Cornflower-Blau; das passte nicht zur gelben Marke.) Der Schein berührt weder Kopf- noch Tab-Leiste, sonst entsteht eine harte Kante.
 - **Gold heißt Belohnung:** Ripe Mango ist für primäre Aktionen, Fortschritt und Zahlen reserviert, mit weichem Glühen (`glowSoft`).
-- **Seltenheit:** gewöhnlich Dead Pixel 500, selten Cornflower 600, episch Greti 700, legendär Mango 700 – gleich in Renderer, App und Verwaltung.
+- **Seltenheit:** gewöhnlich Dead Pixel 500, selten Cornflower 600, episch Greti 700, legendär Mango 700 – gleich in Renderer, App und Verwaltung. Welche Seltenheit ein Abzeichen hat, berechnet die API ([vergabe.md](vergabe.md#seltenheit)).
 - **Bewegung:** Abzeichen wippen und glänzen (Reanimated), beim Einlösen Konfetti in MMH-Farben.
 
 ## Sammel-Abzeichen (Kombinationen)

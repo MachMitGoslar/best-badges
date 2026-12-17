@@ -32,7 +32,7 @@ const CheckInSchema = z.object({
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
     accuracyM: z.number().min(0).max(10000).openapi({ description: 'Genauigkeit laut Gerät in Metern; über 150 m wird nicht eingecheckt' }),
-    mocked: z.boolean().optional().openapi({ description: 'Gerät meldet vorgetäuschten Standort (Android)' }),
+    mocked: z.boolean().optional().openapi({ description: 'Gerät meldet einen vorgetäuschten bzw. simulierten Standort (Android und iOS, z. B. Simulator oder Entwickler-Optionen); wird dann nicht eingecheckt' }),
   }),
 }).openapi('CheckInInput');
 

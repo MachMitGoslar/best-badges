@@ -13,7 +13,7 @@ import { publicSummary, type PublicSummary, type PublicSummaryFull } from './pub
 
 export interface GeoInput { lat: number; lng: number; accuracyM?: number }
 
-/** Standort beim Einchecken an einem Ort. `mocked`: Das Gerät meldet einen vorgetäuschten Standort (Android). */
+/** Standort beim Einchecken an einem Ort. `mocked`: Das Gerät meldet einen vorgetäuschten bzw. simulierten Standort (Android und iOS). */
 export interface PlaceGeo extends GeoInput { mocked?: boolean }
 
 /** Ort: schlechter als diese Genauigkeit wird nicht eingecheckt */

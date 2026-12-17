@@ -7,9 +7,9 @@ import { sql, type Kysely } from 'kysely';
 import type { DB } from '../db/types.ts';
 import type { NotificationService } from './notifications.ts';
 
-export interface ApnsConfig { keyFile: string; keyId: string; teamId: string; topic: string }
+export interface ApnsConfig { keyFile: string; keyId: string; teamId: string; /** Standard-Topic für Geräte ohne Angabe */ topic: string }
 
-export interface PushMessage { title: string; body: string; link: string | null; category: string; badge: number; marketing: boolean }
+export interface PushMessage { title: string; body: string; link: string | null; category: string; badge: number; marketing: boolean; /** Bundle-ID der Ziel-App; leer = Standard */ topic?: string }
 /** ok | gone (Token ungültig, Gerät deaktivieren) | retry (später erneut) | fail (aufgeben) */
 export type SendResult = { status: 'ok' } | { status: 'gone' | 'retry' | 'fail'; reason: string };
 export interface PushSender { send(token: string, environment: 'development' | 'production', msg: PushMessage): Promise<SendResult> }
@@ -57,7 +57,7 @@ export class ApnsSender implements PushSender {
         const req = this.session(HOSTS[environment]).request({
           ':method': 'POST', ':path': `/3/device/${token}`,
           authorization: `bearer ${auth}`,
-          'apns-topic': this.cfg.topic,
+          'apns-topic': msg.topic || this.cfg.topic,
           'apns-push-type': 'alert',
           // Werbliches mit niedriger Priorität und kurzer Gültigkeit
           'apns-priority': msg.marketing ? '5' : '10',
@@ -128,7 +128,7 @@ export class PushWorker {
         return trx.selectFrom('push_outbox')
           .innerJoin('notifications', 'notifications.id', 'push_outbox.notification_id')
           .innerJoin('push_devices', 'push_devices.id', 'push_outbox.device_id')
-          .select(['push_outbox.id', 'push_outbox.attempts', 'push_outbox.device_id', 'push_devices.token', 'push_devices.environment', 'push_devices.disabled_at',
+          .select(['push_outbox.id', 'push_outbox.attempts', 'push_outbox.device_id', 'push_devices.token', 'push_devices.environment', 'push_devices.topic', 'push_devices.disabled_at',
             'notifications.user_sub', 'notifications.title', 'notifications.body', 'notifications.link', 'notifications.category'])
           .where('push_outbox.id', 'in', ids).execute();
       });
@@ -136,7 +136,7 @@ export class PushWorker {
         if (j.disabled_at) { await this.finish(j.id, 'failed', 'device disabled'); continue; }
         const unread = await this.notifications.unread(j.user_sub);
         const r = await this.sender.send(j.token, j.environment, {
-          title: j.title, body: j.body, link: j.link, category: j.category, badge: unread, marketing: MARKETING.has(j.category),
+          title: j.title, body: j.body, link: j.link, category: j.category, badge: unread, marketing: MARKETING.has(j.category), topic: j.topic,
         });
         if (r.status === 'ok') await this.finish(j.id, 'sent', null);
         else if (r.status === 'gone') {
