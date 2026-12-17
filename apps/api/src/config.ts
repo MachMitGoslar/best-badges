@@ -27,8 +27,8 @@ const schema = z.object({
   APNS_KEY_FILE: optionalText(z.string()),
   APNS_KEY_ID: optionalText(z.string().regex(/^[A-Z0-9]{10}$/)),
   APNS_TEAM_ID: optionalText(z.string().regex(/^[A-Z0-9]{10}$/)),
-  /** Bundle-ID der App */
-  APNS_TOPIC: optionalText(z.string().regex(/^[A-Za-z0-9.-]+$/)),
+  /** Erlaubte Bundle-IDs (Komma-getrennt); die erste ist Standard für Geräte ohne Angabe */
+  APNS_TOPICS: optionalText(z.string().regex(/^[A-Za-z0-9.-]+(,[A-Za-z0-9.-]+)*$/)),
   HSP_MEMBERSHIP_TTL: z.coerce.number().int().positive().default(600),
   HSP_ORG_TTL: z.coerce.number().int().positive().default(4 * 3600),
 }).superRefine((c, ctx) => {

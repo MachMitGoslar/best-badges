@@ -3,10 +3,14 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 import { api, unwrap } from './api.ts';
 
 const KEY = 'bb.push.token.v1';
-const ENV = process.env.EXPO_PUBLIC_APNS_ENV === 'production' ? 'production' : 'development';
+// Aus dem Build (app.config.ts → extra): welche App, welche APNs-Umgebung
+const extra = (Constants.expoConfig?.extra ?? {}) as { bundleIdentifier?: string; apnsEnvironment?: string };
+const ENV = extra.apnsEnvironment === 'production' ? 'production' : 'development';
+const TOPIC = extra.bundleIdentifier ?? 'de.goslar.machmit.bestbadges';
 
 // Auch bei geöffneter App als Banner zeigen
 Notifications.setNotificationHandler({
@@ -27,7 +31,7 @@ export async function pushState(): Promise<PushState> {
 async function register(): Promise<boolean> {
   const t = await Notifications.getDevicePushTokenAsync();
   const token = String(t.data).toLowerCase();
-  await unwrap(api.POST('/api/v1/users/me/push-devices', { body: { token, environment: ENV } }));
+  await unwrap(api.POST('/api/v1/users/me/push-devices', { body: { token, environment: ENV, topic: TOPIC } }));
   await SecureStore.setItemAsync(KEY, token);
   return true;
 }

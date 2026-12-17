@@ -54,7 +54,7 @@ export class NotificationService {
 
   constructor(
     private db: Kysely<DB>,
-    private opts: { pushEnabled: boolean },
+    private opts: { pushEnabled: boolean; topics?: string[] },
     private now: () => number = Date.now,
   ) {}
 
@@ -180,11 +180,13 @@ export class NotificationService {
 
   // ── Geräte ──────────────────────────────────────────────────────────────
 
-  async registerDevice(userSub: string, token: string, environment: 'development' | 'production') {
+  async registerDevice(userSub: string, token: string, environment: 'development' | 'production', topic?: string) {
     const now = new Date(this.now());
+    // Nur Apps, für die der Server Push verschicken darf
+    if (topic && this.opts.topics?.length && !this.opts.topics.includes(topic)) throw new ApiError(422, 'invalid', 'Unbekannte App (Topic)');
     // Gleiches Gerät, andere Person: Token wechselt den Besitzer (alte Person bekommt dort nichts mehr)
-    await this.db.insertInto('push_devices').values({ user_sub: userSub, token, environment, last_seen_at: now })
-      .onConflict((oc) => oc.column('token').doUpdateSet({ user_sub: userSub, environment, last_seen_at: now, disabled_at: null })).execute();
+    await this.db.insertInto('push_devices').values({ user_sub: userSub, token, environment, topic: topic ?? '', last_seen_at: now })
+      .onConflict((oc) => oc.column('token').doUpdateSet({ user_sub: userSub, environment, topic: topic ?? '', last_seen_at: now, disabled_at: null })).execute();
     await this.touch(userSub);
     return { ok: true as const };
   }

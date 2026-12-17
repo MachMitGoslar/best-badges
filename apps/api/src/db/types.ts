@@ -198,6 +198,7 @@ export interface PushDevicesTable {
   user_sub: string;
   token: string;
   environment: 'development' | 'production';
+  topic: Generated<string>;
   created_at: CreatedAt;
   last_seen_at: UpdatedAt;
   disabled_at: NullableTimestamp;
