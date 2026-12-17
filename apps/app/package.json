@@ -6,7 +6,9 @@
     "web3d": "pnpm --filter @best-badges/badge-3d build:webview",
     "start": "pnpm web3d && expo start --dev-client",
     "ios": "pnpm web3d && expo run:ios",
-    "typecheck": "pnpm web3d && tsc --noEmit"
+    "typecheck": "pnpm web3d && tsc --noEmit",
+    "testflight": "bash scripts/testflight.sh"
+
   },
   "dependencies": {
     "@best-badges/api-client": "workspace:*",
